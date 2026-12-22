@@ -36,7 +36,6 @@ Notifications.setNotificationHandler({
 SplashScreen.preventAutoHideAsync();
 
 // ─── Constantes ───────────────────────────────────────────────────────────
-const WC_URL = 'https://kacn1z-del.github.io/wc-editorpro/';
 const CACHE_DIR = FileSystem.cacheDirectory + 'wc-editor/';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -56,7 +55,7 @@ async function registerForPushNotifications(): Promise<string | null> {
   if (finalStatus !== 'granted') return null;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'WC Corporate',
+      name: 'WC Legal',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#0084ff',
@@ -97,8 +96,7 @@ export default function App() {
         setSource({ uri: localUri });
       } catch (e) {
         console.log('Error cargando editor local:', e);
-        // Fallback: si algo falla, cargar desde internet
-        setSource({ uri: WC_URL });
+        Alert.alert('No se pudo abrir el editor', 'Cerrá la app y volvé a abrirla.');
       }
 
       // Notificaciones push
@@ -109,8 +107,8 @@ export default function App() {
       if (!welcomed) {
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: '¡Bienvenido a WC Corporate! 🇨🇷',
-            body: 'Tu editor profesional ya está listo. Tocá para abrir.',
+            title: '¡Bienvenido a WC Legal! 🇨🇷',
+            body: 'Tu editor para documentos legales ya está listo. Tocá para abrir.',
             sound: true,
           },
           trigger: { seconds: 3 },

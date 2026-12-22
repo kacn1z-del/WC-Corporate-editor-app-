@@ -4,7 +4,7 @@ Editor de documentos para abogados en Costa Rica: la base de Word, con herramien
 
 - `legal/src/`: código del editor. `legal/build.js` lo une en `assets/legal.html`, que es lo que carga la app.
 - `App.tsx`: app nativa (abrir, guardar, compartir, PDF).
-- `assets/editor.html`: editor anterior. Se conserva, pero la app ya no lo carga.
+- `legal/src/diccionario.txt`: diccionario de seis lenguas indígenas, tomado de Matriz Contable. Falta documentar su fuente y los permisos de uso.
 
 ```
 npm run legal        # genera assets/legal.html (correrlo después de cambiar legal/src)
