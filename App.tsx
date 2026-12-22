@@ -223,6 +223,7 @@ export default function App() {
             'application/pdf',
             'text/plain',
             'text/html',
+            'application/json',
           ],
           copyToCacheDirectory: true,
         });
