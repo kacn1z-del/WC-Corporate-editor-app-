@@ -22600,7 +22600,7 @@ function searchDict(q) { showDictPage(q); }
 function showDictPage(q) {
   var results = document.getElementById('dictResults'), todo = dictTodo(), n = dictNorm(q).trim(), hallados = [];
   if (!n) {
-    results.innerHTML = '<p style="text-align:center;color:#666;padding:20px">' + todo.length.toLocaleString('es-CR') + ' entradas en seis lenguas.<br>Escribí una palabra en español o en la lengua.</p>';
+    results.innerHTML = '<p style="text-align:center;color:#666;padding:20px">' + todo.length.toLocaleString('es-CR') + ' entradas en seis lenguas.<br>Escribí una palabra en español o en la lengua.</p><p style="color:#666;font-size:12px;line-height:1.5;padding:0 12px"><b>Créditos.</b> Diccionario gratuito. Fuentes conocidas: Boruca: Espíritu Santo Maroto Rojas, Lengua o dialecto boruca o brúnkajk (ed. Quesada). Bribri: diccionario de Margery, en parte. Maleku: Enciclopedia maléku de los animales, DIPALICORI-UCR. Térraba: Diccionario pictográfico del cuerpo humano y Enciclopedia de agricultura Brörán, DIPALICORI-UCR, en parte. Las fuentes de las demás entradas, incluidas las de cabécar y ngäbere, están por documentar.</p>';
     return;
   }
   var re = new RegExp('(^|[^a-z0-9])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
