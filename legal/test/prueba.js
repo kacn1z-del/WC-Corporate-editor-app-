@@ -22,7 +22,7 @@ const ok = (n, c, x = '') => { console.log((c ? '✓ ' : '✗ ') + n + (c ? '' :
 
   // escribir con teclado y formato
   await p.click('#editor'); await p.keyboard.type('Hola mundo'); await p.keyboard.press('Shift+Home'); await p.click('[data-c=bold]');
-  ok('negrita', /<b>Hola mundo<\/b>/.test(await p.innerHTML('#editor'))); await p.click('#barra [data-a=deshacer]'); ok('deshacer', !/<b>/.test(await p.innerHTML('#editor')));
+  ok('negrita', /<b>Hola mundo<\/b>/.test(await p.innerHTML('#editor'))); await p.click('#barra [data-a=deshacer]'); await p.keyboard.type('!'); ok('deshacer deja el cursor en su lugar', /mundo!/.test(await txt()), await txt()); await p.keyboard.press('Backspace'); ok('deshacer', !/<b>/.test(await p.innerHTML('#editor')));
   await p.selectOption('[data-s=tam]', '18'); await p.keyboard.type('XY'); ok('tamaño sin selección', /18pt[^>]*>\u200b?XY/.test(await p.innerHTML('#editor')), await p.innerHTML('#editor')); await p.keyboard.press('Shift+Home'); await p.selectOption('[data-s=tam]', '14'); ok('tamaño', /14pt/.test(await p.innerHTML('#editor')), await p.innerHTML('#editor'));
 
   // todos los machotes generan un documento bien formado
