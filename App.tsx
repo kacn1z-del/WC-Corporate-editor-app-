@@ -18,6 +18,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as Notifications from 'expo-notifications';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import * as Print from 'expo-print';
 import * as Device from 'expo-device';
 import * as Network from 'expo-network';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -74,6 +75,7 @@ export default function App() {
   const webViewRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const [canGoBack, setCanGoBack] = useState(false);
+  const panelOpen = useRef(false);
   const [isOnline, setIsOnline] = useState(true);
   const [source, setSource] = useState<any>(null);
   const appState = useRef(AppState.currentState);
@@ -87,9 +89,9 @@ export default function App() {
       setIsOnline(online);
 
       // Cargar el editor desde el HTML local empaquetado en assets.
-      // Usa URI directo — NO lee el archivo como string (2.3MB sería lento).
+      // assets/legal.html se genera con: npm run legal
       try {
-        const asset = Asset.fromModule(require('./assets/editor.html'));
+        const asset = Asset.fromModule(require('./assets/legal.html'));
         await asset.downloadAsync();
         const localUri = asset.localUri || asset.uri;
         setSource({ uri: localUri });
@@ -133,6 +135,11 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const onBackPress = () => {
+      // Si hay un panel abierto en el editor, atrás lo cierra
+      if (panelOpen.current && webViewRef.current) {
+        webViewRef.current.injectJavaScript('window.wcAtras && window.wcAtras(); true;');
+        return true;
+      }
       if (canGoBack && webViewRef.current) {
         webViewRef.current.goBack();
         return true;
@@ -247,7 +254,7 @@ export default function App() {
         const { filename, base64, mimeType } = data;
         if (!filename || !base64) return;
         await ensureCacheDir();
-        const filePath = CACHE_DIR + filename;
+        const filePath = CACHE_DIR + encodeURIComponent(filename);
         await FileSystem.writeAsStringAsync(filePath, base64, {
           encoding: FileSystem.EncodingType.Base64,
         });
@@ -262,6 +269,32 @@ export default function App() {
         }
         break;
       }
+
+      // 📄 PDF con texto real (seleccionable), generado por el sistema
+      case 'PRINT_PDF': {
+        try {
+          const m = data.margin ?? 72;
+          const pdf = await Print.printToFileAsync({
+            html: data.html,
+            width: data.width,
+            height: data.height,
+            margins: { top: m, bottom: m, left: m, right: m },
+          });
+          await ensureCacheDir();
+          const filePath = CACHE_DIR + encodeURIComponent(data.filename ?? 'documento.pdf');
+          await FileSystem.deleteAsync(filePath, { idempotent: true });
+          await FileSystem.moveAsync({ from: pdf.uri, to: filePath });
+          await Sharing.shareAsync(filePath, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
+        } catch {
+          Alert.alert('No se pudo crear el PDF', 'Intentá de nuevo o exportá en Word.');
+        }
+        break;
+      }
+
+      // Panel del editor abierto/cerrado (para el botón atrás)
+      case 'PANEL':
+        panelOpen.current = !!data.open;
+        break;
 
       // 🔔 Programar notificación
       case 'SCHEDULE_NOTIFICATION': {
